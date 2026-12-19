@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Install Guide — Step-by-Step Operating System Installation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+          animation: {
+            fadeInUp: 'fadeInUp 0.25s ease-out forwards',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for a crisp docs feel */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    /* Smooth accordion content reveal */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease-out;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner { overflow: hidden; }
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Subtle grid background for hero */
+    .hero-grid {
+      background-image: linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .dark .hero-grid {
+      background-image: linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px);
+    }
+
+    /* Checkbox pop animation */
+    input[type="checkbox"]:checked + span .check-icon {
+      transform: scale(1);
+    }
+    .check-icon {
+      transform: scale(0);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-blue-500/20 selection:text-blue-700 dark:selection:text-blue-300 transition-colors duration-200">
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-base tracking-tight block">OS Install Guide</span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">Modern Setup Docs</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#guides" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors">Guides</a>
+        <a href="#tools" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors">USB Tools</a>
+        <a href="#troubleshooting" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors">Troubleshooting</a>
+        <button id="openBiosModalBtn" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          BIOS Keys
+        </button>
+      </nav>
+
+      <!-- Header Right Actions -->
+      <div class="flex items-center gap-2">
+        <button id="openBiosModalMobile" class="md:hidden px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          BIOS Keys
+        </button>
+        <button id="themeToggle" aria-label="Toggle dark mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80 hero-grid">
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-slate-50/40 to-slate-50 dark:via-slate-950/40 dark:to-slate-950 pointer-events-none"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 sm:pt-20 sm:pb-16 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-300 mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Interactive Checklists · Saved Locally
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-4xl mx-auto leading-[1.1]">
+          Install any operating system,
+          <span class="bg-gradient-to-r from-blue-600 via-violet-600 to-emerald-500 bg-clip-text text-transparent">without the guesswork.</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          Clear, step-by-step installation guides for Windows 11, Linux, macOS, ChromeOS Flex, and advanced setups. Check off steps as you go, look up BIOS boot keys, and fix common errors fast.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="mt-8 max-w-xl mx-auto relative">
+          <div class="relative flex items-center">
+            <svg class="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="globalSearch"
+              type="text"
+              placeholder="Search guides, steps, TPM, BitLocker, GRUB, Rufus..."
+              class="w-full pl-11 pr-20 py-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+            />
+            <button id="clearSearchBtn" class="hidden absolute right-3 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+              Clear
+            </button>
+          </div>
+          <p id="searchStatus" class="hidden mt-2.5 text-xs font-medium text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <!-- Quick Stats / Action Row -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">5 OS Guides</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">30+ Checkable Steps</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">8 Brand BIOS Key Table</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">Offline Progress Saving</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Guides Section -->
+    <section id="guides" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Choose an Operating System</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">Select a platform below to load its requirements, tools, and interactive checklist.</p>
+        </div>
+        <button id="resetProgressBtn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-950/40 dark:hover:text-red-400 dark:hover:border-red-900 transition-colors">
+          Reset Current Progress
+        </button>
+      </div>
+
+      <!-- OS Selector Cards / Tabs -->
+      <div id="osSelectorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8" role="tablist" aria-label="Operating system guides">
+        <!-- Populated by JavaScript -->
+      </div>
+
+      <!-- Active OS Guide Container -->
+      <div id="guideContainer" class="animate-fadeInUp">
+        <!-- Populated by JavaScript -->
+      </div>
+    </section>
+
+    <!-- USB Creation Tools Reference Strip -->
+    <section id="tools" class="border-y border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Recommended USB Creation Tools</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">Reliable utilities for flashing ISO images to a bootable USB drive.</p>
+          </div>
+          <button id="openBiosModalBtn2" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+            Open BIOS Key Cheat Sheet
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-base">Rufus</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">Windows</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Fast, lightweight tool for Windows & Linux ISOs. Can customize Windows 11 bypass options (TPM/local account) automatically.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-orange-400 dark:hover:border-orange-600 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-base">BalenaEtcher</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">Win / Mac / Linux</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Simple 3-step graphical flasher with built-in image verification. Best choice for Linux beginners and ChromeOS Flex.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-violet-400 dark:hover:border-violet-600 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-base">Ventoy</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">Multi-ISO</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Format your USB once, then simply copy multiple Windows, Linux, and FreeBSD ISO files onto it to boot any of them.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-base">Media Creation Tool</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Official MS</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Microsoft's official utility that downloads Windows 11 directly and builds a verified bootable USB drive automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Troubleshooting & FAQ Accordion Section -->
+    <section id="troubleshooting" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="text-center mb-8">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">Common Issues</span>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Troubleshooting & FAQ</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">Quick fixes for boot failures, BitLocker prompts, Secure Boot errors, and dual-boot headaches.</p>
+      </div>
+
+      <div id="faqList" class="space-y-3">
+        <!-- Populated by JavaScript -->
+      </div>
+      <div id="faqEmpty" class="hidden text-center py-10 text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">
+        No troubleshooting topics match your search. Try clearing the search bar.
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <p>OS Install Guide · Always back up important files before partitioning or formatting drives.</p>
+      <div class="flex items-center gap-4">
+        <a href="#guides" class="hover:text-slate-900 dark:hover:text-white transition-colors">Guides</a>
+        <a href="#troubleshooting" class="hover:text-slate-900 dark:hover:text-white transition-colors">FAQ</a>
+        <button id="openBiosModalFooter" class="hover:text-slate-900 dark:hover:text-white transition-colors">BIOS Keys</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BIOS / Boot Menu Key Cheat Sheet Modal -->
+  <div id="biosModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="biosModalTitle">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden animate-fadeInUp">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="biosModalTitle" class="text-lg font-bold tracking-tight">BIOS / Boot Menu Key Cheat Sheet</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap the key repeatedly immediately after powering on your PC.</p>
+        </div>
+        <button id="closeBiosModalBtn" aria-label="Close modal" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div class="relative mb-4">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="biosSearch" type="text" placeholder="Filter brand (e.g., Dell, Lenovo, ASUS, Apple)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
+        </div>
+
+        <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 sticky top-0">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Brand</th>
+                <th class="px-4 py-3 font-semibold">BIOS / UEFI Key</th>
+                <th class="px-4 py-3 font-semibold">Boot Menu Key</th>
+              </tr>
+            </thead>
+            <tbody id="biosTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          <strong>Tip:</strong> On Windows 10/11, hold <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Shift</kbd> while clicking <strong>Restart</strong> → <em>Troubleshoot → Advanced options → UEFI Firmware Settings</em>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // DATA: OS Guides, BIOS Keys, and Troubleshooting FAQs
+    // =========================================================================
+    const OS_GUIDES = {
+      windows: {
+        id: 'windows',
+        name: 'Windows 11',
+        subtitle: 'Clean Install via USB',
+        badge: 'Most Popular',
+        accent: {
+          ring: 'ring-blue-500/30',
+          border: 'border-blue-500',
+          text: 'text-blue-600 dark:text-blue-400',
+          bgSoft: 'bg-blue-50 dark:bg-blue-950/40',
+          bar: 'bg-blue-600 dark:bg-blue-500',
+          badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
+          dot: 'bg-blue-500',
+        },
+        icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>`,
+        overview: 'A clean installation removes old bloatware, driver conflicts, and corrupted system files—giving you the fastest, freshest Windows 11 experience.',
+        requirements: [
+          { label: 'CPU', value: '1 GHz+ dual-core 64-bit (compatible chip)' },
+          { label: 'RAM', value: '4 GB min (8 GB+ recommended)' },
+          { label: 'Storage', value: '64 GB+ SSD / NVMe drive' },
+          { label: 'Security', value: 'UEFI, Secure Boot & TPM 2.0' },
+          { label: 'USB Drive', value: '8 GB or larger (will be erased)' },
+        ],
+        tools: ['Windows Media Creation Tool (Official)', 'Rufus (Fast + customizable)', 'Ventoy (Multi-ISO)'],
+        steps: [
+          {
+            id: 'win-1',
+            phase: 'Phase 1 · Download',
+            title: 'Download the Windows 11 ISO or Media Creation Tool',
+            detail: 'Go to Microsoft’s official Windows 11 download page. Download either the Media Creation Tool (simplest) or the Windows 11 Disk Image (ISO) for use with Rufus or Ventoy.',
+            tip: 'Back up your Desktop, Documents, Photos, and browser bookmarks to an external drive or cloud storage before continuing.'
+          },
+          {
+            id: 'win-2',
+            phase: 'Phase 2 · Flash USB',
+            title: 'Create a Bootable USB Installer',
+            detail: 'Plug in an 8 GB+ USB drive. If using Media Creation Tool, select "Create installation media (USB flash drive)". If using Rufus, select your ISO, choose GPT partition scheme for UEFI, and click START.',
+            command: 'Partition scheme: GPT | Target system: UEFI (non CSM)'
+          },
+          {
+            id: 'win-3',
+            phase: 'Phase 3 · BIOS / UEFI',
+            title: 'Boot from the USB Drive',
+            detail: 'Restart your PC and repeatedly press your Boot Menu key (e.g., F12 on Dell, F9 on HP, F8 on ASUS, F11 on MSI). Select your USB drive labeled with "UEFI:" prefix.',
+            tip: 'Use the BIOS Key Cheat Sheet button in the header if you are unsure which key to press.'
+          },
+          {
+            id: 'win-4',
+            phase: 'Phase 4 · Partitioning',
+            title: 'Select Custom Install & Clean Target Drive',
+            detail: 'Click "Install now" → enter your key or click "I don\'t have a product key" (Windows reactivates automatically on licensed hardware). Choose "Custom: Install Windows only (advanced)". Delete old partitions on the target OS drive until only "Unallocated Space" remains, then click Next.',
+            tip: 'Warning: Only delete partitions on the drive you intend to wipe. Disconnect secondary data drives if you want 100% safety.'
+          },
+          {
+            id: 'win-5',
+            phase: 'Phase 5 · Setup',
+            title: 'Complete Out-of-Box Experience (OOBE)',
+            detail: 'Your PC will restart several times. Once finished, select your region, keyboard layout, connect to Wi-Fi or Ethernet, and sign in with your Microsoft account (or configure your preferences).',
+            command: 'Shift + F10 -> OOBE\\BYPASSNRO (optional offline setup on some builds)'
+          },
+          {
+            id: 'win-6',
+            phase: 'Phase 6 · Post-Install',
+            title: 'Install Updates & Chipset/GPU Drivers',
+            detail: 'Open Settings → Windows Update and click "Check for updates" repeatedly until everything is installed. Then install the latest GPU drivers (NVIDIA/AMD/Intel) and motherboard chipset drivers.',
+          },
+        ]
+      },
+      linux: {
+        id: 'linux',
+        name: 'Linux',
+        subtitle: 'Ubuntu / Fedora Guide',
+        badge: 'Beginner Friendly',
+        accent: {
+          ring: 'ring-orange-500/30',
+          border: 'border-orange-500',
+          text: 'text-orange-600 dark:text-orange-400',
+          bgSoft: 'bg-orange-50 dark:bg-orange-950/40',
+          bar: 'bg-gradient-to-r from-orange-500 to-violet-600',
+          badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300',
+          dot: 'bg-orange-500',
+        },
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+        overview: 'Modern Linux distributions like Ubuntu LTS and Fedora Workstation are fast, secure, and privacy-respecting—ideal for both standalone installs and dual-booting with Windows.',
+        requirements: [
+          { label: 'CPU', value: '2 GHz dual-core 64-bit processor' },
+          { label: 'RAM', value: '4 GB min (8 GB+ recommended)' },
+          { label: 'Storage', value: '25 GB+ free space (50 GB+ for dual-boot)' },
+          { label: 'Boot Mode', value: 'UEFI (disable Fast Startup in Windows)' },
+          { label: 'USB Drive', value: '8 GB or larger' },
+        ],
+        tools: ['BalenaEtcher (Cross-platform)', 'Ventoy (Best for distro hopping)', 'Fedora Media Writer'],
+        steps: [
+          {
+            id: 'lin-1',
+            phase: 'Phase 1 · Download',
+            title: 'Download Ubuntu LTS or Fedora Workstation ISO',
+            detail: 'Choose Ubuntu 24.04 LTS for maximum compatibility and beginner guides, or Fedora Workstation for the latest open-source packages and clean GNOME desktop. Verify the checksum if desired.',
+          },
+          {
+            id: 'lin-2',
+            phase: 'Phase 2 · Flash USB',
+            title: 'Flash the ISO with BalenaEtcher or Ventoy',
+            detail: 'Open BalenaEtcher → Select your downloaded Linux ISO → Select your USB drive → Click "Flash!". Wait for validation to complete before unplugging.',
+            tip: 'If dual-booting, boot into Windows first, open Disk Management, right-click your C: drive, and choose "Shrink Volume" to free up 50+ GB of unallocated space.'
+          },
+          {
+            id: 'lin-3',
+            phase: 'Phase 3 · BIOS / UEFI',
+            title: 'Boot into the Live USB Environment',
+            detail: 'Restart and open your Boot Menu to select the USB drive. Choose "Try or Install Ubuntu" (or "Start Fedora"). You can test Wi-Fi, audio, and graphics right in the Live session before installing.',
+          },
+          {
+            id: 'lin-4',
+            phase: 'Phase 4 · Partitioning',
+            title: 'Choose Install Alongside or Erase Disk',
+            detail: 'Launch the installer. For a clean single-OS PC, choose "Erase disk and install". For dual-booting, choose "Install alongside Windows Boot Manager" so the installer automatically uses your unallocated space.',
+            tip: 'If BitLocker is enabled on Windows, suspend or disable it first—otherwise Windows may prompt for a recovery key on next boot.'
+          },
+          {
+            id: 'lin-5',
+            phase: 'Phase 5 · Setup',
+            title: 'Create User Account & Reboot',
+            detail: 'Set your timezone, keyboard layout, name, username, and a strong password. When the installer finishes, click "Restart Now" and remove the USB drive when prompted.',
+          },
+          {
+            id: 'lin-6',
+            phase: 'Phase 6 · Post-Install',
+            title: 'Update Packages & Install Proprietary Drivers',
+            detail: 'Open Terminal and update your system packages. On Ubuntu, check "Additional Drivers" for NVIDIA drivers if you have a dedicated GPU.',
+            command: 'sudo apt update && sudo apt upgrade -y   # Ubuntu\nsudo dnf upgrade --refresh -y           # Fedora'
+          },
+        ]
+      },
+      macos: {
+        id: 'macos',
+        name: 'macOS',
+        subtitle: 'Recovery & Bootable USB',
+        badge: 'Apple Hardware',
+        accent: {
+          ring: 'ring-slate-500/30',
+          border: 'border-slate-500',
+          text: 'text-slate-700 dark:text-slate-300',
+          bgSoft: 'bg-slate-100 dark:bg-slate-800/70',
+          bar: 'bg-slate-700 dark:bg-slate-300',
+          badge: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+          dot: 'bg-slate-500',
+        },
+        icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.82 1.14-1.97 1.01-3.12-.98.04-2.17.65-2.87 1.47-.62.72-1.17 1.89-1.02 3.01 1.09.08 2.2-.55 2.88-1.36z"/></svg>`,
+        overview: 'Reinstall macOS cleanly using built-in macOS Recovery (recommended for most users) or create a bootable USB installer for offline or multi-Mac deployments.',
+        requirements: [
+          { label: 'Hardware', value: 'Supported Mac (Apple Silicon or Intel)' },
+          { label: 'Internet', value: 'Stable Wi-Fi/Ethernet (for Recovery)' },
+          { label: 'Storage', value: '35 GB+ free space recommended' },
+          { label: 'Power', value: 'Keep MacBook plugged into charger' },
+          { label: 'USB Drive', value: '16 GB+ (only for bootable installer)' },
+        ],
+        tools: ['macOS Recovery (Built-in)', 'createinstallmedia (Terminal)'],
+        steps: [
+          {
+            id: 'mac-1',
+            phase: 'Phase 1 · Prepare',
+            title: 'Back Up with Time Machine & Sign Out',
+            detail: 'Run a full Time Machine backup to an external drive. If selling or completely wiping the Mac, sign out of iCloud / Find My Mac in System Settings first.',
+          },
+          {
+            id: 'mac-2',
+            phase: 'Phase 2 · Optional USB',
+            title: 'Create Bootable Installer (Optional)',
+            detail: 'If you prefer a USB installer, download the full macOS installer from the App Store, format a 16 GB+ USB as Mac OS Extended (Journaled) named "MyVolume", and run createinstallmedia in Terminal.',
+            command: 'sudo /Applications/Install\\ macOS\\ Sequoia.app/Contents/Resources/createinstallmedia --volume /Volumes/MyVolume'
+          },
+          {
+            id: 'mac-3',
+            phase: 'Phase 3 · Recovery Mode',
+            title: 'Enter macOS Recovery / Startup Options',
+            detail: 'Apple Silicon (M1–M4): Shut down, then press and hold the Power button until "Loading startup options" appears → click Options. Intel Mac: Restart and hold Cmd (⌘) + R.',
+          },
+          {
+            id: 'mac-4',
+            phase: 'Phase 4 · Partitioning',
+            title: 'Erase Drive in Disk Utility (Clean Install)',
+            detail: 'Open Disk Utility → Click View → "Show All Devices". Select the internal Macintosh HD volume (or top-level container), click Erase, format as APFS, and name it "Macintosh HD".',
+            tip: 'If you only want to repair macOS without losing files, skip Disk Utility and go straight to "Reinstall macOS".'
+          },
+          {
+            id: 'mac-5',
+            phase: 'Phase 5 · Setup',
+            title: 'Run Reinstall macOS & Setup Assistant',
+            detail: 'Quit Disk Utility, select "Reinstall macOS", choose "Macintosh HD", and follow the prompts. When finished, migrate your data or set up as a new Mac.',
+          },
+          {
+            id: 'mac-6',
+            phase: 'Phase 6 · Post-Install',
+            title: 'Apply Software Updates & Homebrew',
+            detail: 'Open System Settings → General → Software Update to install the latest security patches. Developers can also install Xcode Command Line Tools.',
+            command: 'xcode-select --install'
+          },
+        ]
+      },
+      chromeos: {
+        id: 'chromeos',
+        name: 'ChromeOS Flex',
+        subtitle: 'Revive Older PCs & Macs',
+        badge: 'Lightweight',
+        accent: {
+          ring: 'ring-emerald-500/30',
+          border: 'border-emerald-500',
+          text: 'text-emerald-600 dark:text-emerald-400',
+          bgSoft: 'bg-emerald-50 dark:bg-emerald-950/40',
+          bar: 'bg-gradient-to-r from-emerald-500 to-amber-400',
+          badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+          dot: 'bg-emerald-500',
+        },
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.4M8.97 13.75L4.77 6.5M15.03 13.75L10.83 21"/></svg>`,
+        overview: 'Turn aging Windows laptops or older Intel Macs into fast, cloud-first machines with automatic security updates and minimal hardware requirements.',
+        requirements: [
+          { label: 'CPU', value: 'Intel or AMD x86-64 (no ARM)' },
+          { label: 'RAM', value: '4 GB min' },
+          { label: 'Storage', value: '16 GB+ internal drive' },
+          { label: 'BIOS', value: 'Full administrator access' },
+          { label: 'USB Drive', value: '8 GB or larger' },
+        ],
+        tools: ['Chromebook Recovery Utility (Chrome Extension)', 'BalenaEtcher'],
+        steps: [
+          {
+            id: 'cr-1',
+            phase: 'Phase 1 · Download Tool',
+            title: 'Install the Chromebook Recovery Utility',
+            detail: 'Open Google Chrome on any computer and install the official "Chromebook Recovery Utility" extension from the Chrome Web Store.',
+          },
+          {
+            id: 'cr-2',
+            phase: 'Phase 2 · Flash USB',
+            title: 'Build the ChromeOS Flex Installer USB',
+            detail: 'Launch the extension → Click "Get started" → Choose "Select a model from a list". Set Manufacturer to "Google ChromeOS Flex" and Product to "ChromeOS Flex". Select your 8 GB+ USB and create the image.',
+          },
+          {
+            id: 'cr-3',
+            phase: 'Phase 3 · Boot Menu',
+            title: 'Boot the Target PC from USB',
+            detail: 'Insert the USB into the older PC or Mac, power it on, and press its Boot Menu key (or Option/Alt on Intel Macs). Select the USB drive to launch ChromeOS Flex.',
+          },
+          {
+            id: 'cr-4',
+            phase: 'Phase 4 · Test First',
+            title: 'Choose "Try it first" or "Install ChromeOS Flex"',
+            detail: 'Use "Try it first" to verify Wi-Fi, audio, touchpad, and webcam work properly from the USB drive before overwriting the internal hard drive.',
+            tip: 'When you are satisfied, choose "Install ChromeOS Flex" from the welcome screen. This permanently erases the internal drive.'
+          },
+          {
+            id: 'cr-5',
+            phase: 'Phase 5 · Sign In',
+            title: 'Connect to Wi-Fi & Sign In with Google',
+            detail: 'After installation completes, remove the USB drive, let the PC reboot, connect to your network, and sign in with your Google account to sync bookmarks and settings.',
+          },
+        ]
+      },
+      other: {
+        id: 'other',
+        name: 'Other / Advanced',
+        subtitle: 'FreeBSD · VMs · Dual-Boot',
+        badge: 'Power Users',
+        accent: {
+          ring: 'ring-violet-500/30',
+          border: 'border-violet-500',
+          text: 'text-violet-600 dark:text-violet-400',
+          bgSoft: 'bg-violet-50 dark:bg-violet-950/40',
+          bar: 'bg-violet-600 dark:bg-violet-500',
+          badge: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+          dot: 'bg-violet-500',
+        },
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>`,
+        overview: 'Explore FreeBSD, safe Virtual Machine testing, and best practices for keeping multi-OS EFI partitions clean and recoverable.',
+        requirements: [
+          { label: 'CPU', value: '64-bit with VT-x / AMD-V for VMs' },
+          { label: 'RAM', value: '8 GB+ (16 GB+ for running VMs)' },
+          { label: 'Storage', value: '40 GB+ per VM or secondary OS' },
+          { label: 'EFI Size', value: '512 MB+ recommended for multi-boot' },
+          { label: 'USB Drive', value: '16 GB+ with Ventoy for multiple ISOs' },
+        ],
+        tools: ['VirtualBox / VMware / QEMU', 'Ventoy', 'dd (Linux/macOS CLI)'],
+        steps: [
+          {
+            id: 'oth-1',
+            phase: 'Phase 1 · Virtual Machines',
+            title: 'Test Any OS Safely in a Virtual Machine First',
+            detail: 'Enable virtualization (VT-x / AMD-V) in BIOS. Install VirtualBox, VMware Workstation, or virt-manager (Linux). Allocate 2+ CPU cores, 4 GB+ RAM, and a dynamically sized virtual disk before trying bare-metal installs.',
+          },
+          {
+            id: 'oth-2',
+            phase: 'Phase 2 · FreeBSD',
+            title: 'Install FreeBSD with ZFS Root',
+            detail: 'Download the FreeBSD `memstick.img` image and write it using Rufus (DD mode) or `dd`. Boot into `bsdinstall`, select "Auto (ZFS)" for snapshots and data integrity, configure your network, and create a regular user in the `wheel` group.',
+            command: 'sudo dd if=FreeBSD-disc1.iso of=/dev/sdX bs=4M status=progress conv=fsync'
+          },
+          {
+            id: 'oth-3',
+            phase: 'Phase 3 · Multi-Boot Strategy',
+            title: 'Separate EFI Partitions When Possible',
+            detail: 'Windows updates occasionally overwrite the default boot entry. For the cleanest dual-boot, install each OS onto its own physical SSD, or ensure your EFI System Partition (ESP) is at least 512 MB so kernels and bootloaders never run out of room.',
+          },
+          {
+            id: 'oth-4',
+            phase: 'Phase 4 · Ventoy Toolbox',
+            title: 'Build a Swiss-Army Multi-Boot USB',
+            detail: 'Install Ventoy to a 32 GB+ USB drive. Copy Windows 11, Ubuntu, Fedora, Clonezilla, and GParted Live ISOs directly onto the drive. Boot into one menu containing every installer and recovery tool you need.',
+          },
+        ]
+      }
+    };
+
+    const BIOS_KEYS = [
+      { brand: 'Dell', bios: 'F2', boot: 'F12' },
+      { brand: 'HP', bios: 'F10 or Esc', boot: 'F9' },
+      { brand: 'Lenovo', bios: 'F1, F2, or Novo Button', boot: 'F12' },
+      { brand: 'ASUS', bios: 'F2 or Del', boot: 'F8 (Esc on laptops)' },
+      { brand: 'Acer', bios: 'F2 or Del', boot: 'F12' },
+      { brand: 'MSI', bios: 'Del', boot: 'F11' },
+      { brand: 'Gigabyte', bios: 'Del or F2', boot: 'F12' },
+      { brand: 'Apple (Intel / M-series)', bios: 'Hold Option (Intel) / Power (M-series)', boot: 'Option / Startup Options' },
+    ];
+
+    const FAQS = [
+      {
+        q: 'My bootable USB drive is not detected in the Boot Menu.',
+        a: 'First, try a different USB port (prefer USB 2.0 or rear motherboard ports over front-panel hubs). Next, make sure your USB partition scheme matches your firmware mode: use GPT/UEFI for modern PCs, or MBR/Legacy (CSM) for older hardware. Recreating the drive with Rufus or Ventoy often fixes corrupted flash writes.'
+      },
+      {
+        q: 'Windows 11 says "This PC can\'t run Windows 11" (TPM 2.0 / Secure Boot error).',
+        a: 'Enter BIOS/UEFI and look for Security or Boot settings. Enable TPM 2.0 (often called "PTT" on Intel CPUs or "fTPM" on AMD CPUs) and turn on Secure Boot. Make sure CSM (Compatibility Support Module) is disabled so your PC boots in pure UEFI mode.'
+      },
+      {
+        q: 'Windows asks for a BitLocker Recovery Key after installing Linux or updating BIOS.',
+        a: 'Don’t panic—your files are safe. Sign in to account.microsoft.com/devices/recoverykey on your phone to retrieve your 48-digit key. To prevent this in the future when resizing partitions, temporarily suspend BitLocker in Windows before shrinking drives.'
+      },
+      {
+        q: 'GRUB bootloader disappeared after a Windows Update (PC boots straight into Windows).',
+        a: 'Open your BIOS/UEFI Boot Priority list and move "ubuntu" or "fedora" back above "Windows Boot Manager". If the entry is missing, boot your Linux Live USB and run the Boot-Repair tool (or reinstall GRUB from a chroot).'
+      },
+      {
+        q: 'What size should my EFI System Partition (ESP) be for dual-booting?',
+        a: 'Windows creates a tiny 100 MB EFI partition by default, which can fill up when storing multiple Linux kernels or bootloaders (especially systemd-boot). When setting up a fresh multi-boot drive, 512 MB to 1 GB is recommended.'
+      },
+      {
+        q: 'Is my checklist progress saved if I refresh the page?',
+        a: 'Yes! Every checkbox you toggle is saved automatically in your browser’s localStorage under each operating system tab, with no account or server required.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE HELPERS
+    // =========================================================================
+    const STORAGE_KEY = 'os_install_guide_progress_v1';
+    const THEME_KEY = 'os_install_guide_theme';
+    let activeOs = 'windows';
+    let searchQuery = '';
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress(progress) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // THEME TOGGLE
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // =========================================================================
+    // RENDER: OS Selector Cards / Tabs
+    // =========================================================================
+    function renderSelector() {
+      const grid = document.getElementById('osSelectorGrid');
+      const progress = loadProgress();
+
+      grid.innerHTML = Object.values(OS_GUIDES).map(os => {
+        const isActive = os.id === activeOs;
+        const total = os.steps.length;
+        const done = os.steps.filter(s => progress[s.id]).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        return `
+          <button
+            role="tab"
+            aria-selected="${isActive}"
+            data-os="${os.id}"
+            class="text-left p-4 rounded-2xl border transition-all duration-150 focus:outline-none focus:ring-2 ${os.accent.ring}
+              ${isActive
+                ? `bg-white dark:bg-slate-900 ${os.accent.border} shadow-md`
+                : 'bg-white/70 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+              }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="p-2 rounded-xl ${os.accent.bgSoft} ${os.accent.text}">
+                ${os.icon}
+              </span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${os.accent.badge}">
+                ${pct}%
+              </span>
+            </div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white">${os.name}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${os.subtitle}</div>
+            <div class="mt-3 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${os.accent.bar} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-os]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeOs = btn.dataset.os;
+          renderSelector();
+          renderGuide();
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: Active OS Guide & Interactive Checklist
+    // =========================================================================
+    function renderGuide() {
+      const container = document.getElementById('guideContainer');
+      const os = OS_GUIDES[activeOs];
+      const progress = loadProgress();
+      const q = searchQuery.trim().toLowerCase();
+
+      const total = os.steps.length;
+      const done = os.steps.filter(s => progress[s.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const filteredSteps = q
+        ? os.steps.filter(s =>
+            s.title.toLowerCase().includes(q) ||
+            s.detail.toLowerCase().includes(q) ||
+            s.phase.toLowerCase().includes(q) ||
+            (s.tip && s.tip.toLowerCase().includes(q)) ||
+            (s.command && s.command.toLowerCase().includes(q))
+          )
+        : os.steps;
+
+      container.innerHTML = `
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+          <!-- Guide Top Banner -->
+          <div class="p-6 sm:p-8 border-b border-slate-200 dark:border-slate-800 ${os.accent.bgSoft}">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 rounded-full ${os.accent.badge} mb-3">
+                  <span class="w-1.5 h-1.5 rounded-full ${os.accent.dot}"></span>
+                  ${os.badge}
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+                  ${os.name} Installation Guide
+                </h3>
+                <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                  ${os.overview}
+                </p>
+              </div>
+
+              <!-- Progress Card -->
+              <div class="shrink-0 w-full lg:w-72 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between text-sm font-semibold mb-2">
+                  <span>Your Progress</span>
+                  <span class="${os.accent.text}">${done} / ${total} steps</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full ${os.accent.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  ${pct === 100 ? 'All steps completed! Enjoy your new OS.' : 'Check off each step below—saved automatically.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-column layout: Requirements Sidebar + Steps -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+            <!-- Prerequisites Sidebar -->
+            <aside class="lg:col-span-4 p-6 sm:p-7 space-y-6 bg-slate-50/50 dark:bg-slate-950/30">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                  Prerequisites & Hardware
+                </h4>
+                <ul class="space-y-2.5">
+                  ${os.requirements.map(req => `
+                    <li class="flex items-start justify-between gap-3 text-sm pb-2.5 border-b border-slate-200/60 dark:border-slate-800/60 last:border-0 last:pb-0">
+                      <span class="font-semibold text-slate-700 dark:text-slate-300 shrink-0">${req.label}</span>
+                      <span class="text-right text-slate-600 dark:text-slate-400">${req.value}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                  Recommended Tools
+                </h4>
+                <div class="flex flex-wrap gap-2">
+                  ${os.tools.map(t => `
+                    <span class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">
+                      ${t}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/30 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                <strong>Safety First:</strong> Installing an OS or modifying partitions can permanently erase data. Double-check your drive letter/size and keep backups before you start.
+              </div>
+            </aside>
+
+            <!-- Step-by-Step Checklist -->
+            <div class="lg:col-span-8 p-6 sm:p-8">
+              <div class="flex items-center justify-between mb-5">
+                <h4 class="text-lg font-bold tracking-tight">Step-by-Step Checklist</h4>
+                ${q ? `<span class="text-xs font-medium text-slate-500 dark:text-slate-400">Filtered: ${filteredSteps.length} of ${total}</span>` : ''}
+              </div>
+
+              ${filteredSteps.length === 0 ? `
+                <div class="py-10 text-center text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">
+                  No steps in <strong>${os.name}</strong> match "<strong>${escapeHtml(searchQuery)}</strong>". Try switching OS tabs or clearing the search.
+                </div>
+              ` : `
+                <ol class="space-y-4">
+                  ${filteredSteps.map(step => {
+                    const checked = Boolean(progress[step.id]);
+                    return `
+                      <li class="p-4 sm:p-5 rounded-2xl border transition-all duration-150 ${checked ? 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 opacity-85' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'}">
+                        <label class="flex items-start gap-4 cursor-pointer select-none">
+                          <input type="checkbox" class="sr-only step-checkbox" data-step="${step.id}" ${checked ? 'checked' : ''} />
+                          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center transition-colors ${checked ? `${os.accent.bar} border-transparent text-white` : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950'}">
+                            <svg class="w-4 h-4 check-icon" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </span>
+                          <div class="flex-1 min-w-0">
+                            <div class="text-[11px] font-bold uppercase tracking-wider ${os.accent.text} mb-1">${step.phase}</div>
+                            <div class="text-base font-bold text-slate-900 dark:text-white ${checked ? 'line-through decoration-slate-400' : ''}">${step.title}</div>
+                            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${step.detail}</p>
+                            ${step.command ? `
+                              <div class="mt-3 relative group">
+                                <pre class="p-3 pr-16 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto border border-slate-800"><code>${escapeHtml(step.command)}</code></pre>
+                                <button type="button" class="copy-cmd-btn absolute top-2 right-2 px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" data-cmd="${escapeHtml(step.command)}">
+                                  Copy
+                                </button>
+                              </div>
+                            ` : ''}
+                            ${step.tip ? `
+                              <div class="mt-3 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/70 rounded-xl px-3 py-2">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>${step.tip}</span>
+                              </div>
+                            ` : ''}
+                          </div>
+                        </label>
+                      </li>
+                    `;
+                  }).join('')}
+                </ol>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind checkbox events
+      container.querySelectorAll('.step-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.step;
+          const p = loadProgress();
+          p[id] = e.target.checked;
+          saveProgress(p);
+          renderSelector();
+          renderGuide();
+        });
+      });
+
+      // Bind copy buttons
+      container.querySelectorAll('.copy-cmd-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const text = btn.dataset.cmd;
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Command copied to clipboard!');
+        });
+      });
+    }
+
+    // Reset current OS progress
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      const p = loadProgress();
+      OS_GUIDES[activeOs].steps.forEach(s => delete p[s.id]);
+      saveProgress(p);
+      renderSelector();
+      renderGuide();
+      showToast(`Reset checklist for ${OS_GUIDES[activeOs].name}.`);
+    });
+
+    // =========================================================================
+    // RENDER: Troubleshooting & FAQ Accordion
+    // =========================================================================
+    function renderFaqs() {
+      const list = document.getElementById('faqList');
+      const empty = document.getElementById('faqEmpty');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = q
+        ? FAQS.filter(f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q))
+        : FAQS;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = filtered.map((item, idx) => `
+        <div class="accordion-item rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden transition-colors" data-open="${idx === 0 && !q ? 'true' : 'false'}">
+          <button type="button" class="accordion-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <span class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${item.q}</span>
+            <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-5 pb-5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-3">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          const isOpen = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', isOpen ? 'false' : 'true');
+        });
+      });
+    }
+
+    // =========================================================================
+    // BIOS / Boot Menu Key Cheat Sheet Modal
+    // =========================================================================
+    function renderBiosTable(filter = '') {
+      const tbody = document.getElementById('biosTableBody');
+      const q = filter.trim().toLowerCase();
+      const rows = q
+        ? BIOS_KEYS.filter(b =>
+            b.brand.toLowerCase().includes(q) ||
+            b.bios.toLowerCase().includes(q) ||
+            b.boot.toLowerCase().includes(q)
+          )
+        : BIOS_KEYS;
+
+      tbody.innerHTML = rows.length
+        ? rows.map(row => `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+              <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">${row.brand}</td>
+              <td class="px-4 py-3"><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">${row.bios}</kbd></td>
+              <td class="px-4 py-3"><kbd class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-mono text-xs">${row.boot}</kbd></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" class="px-4 py-6 text-center text-slate-500 dark:text-slate-400">No matching brands found.</td></tr>`;
+    }
+
+    const biosModal = document.getElementById('biosModal');
+    function openBiosModal() {
+      biosModal.classList.remove('hidden');
+      biosModal.classList.add('flex');
+      document.getElementById('biosSearch').focus();
+    }
+    function closeBiosModal() {
+      biosModal.classList.add('hidden');
+      biosModal.classList.remove('flex');
+    }
+
+    ['openBiosModalBtn', 'openBiosModalMobile', 'openBiosModalBtn2', 'openBiosModalFooter'].forEach(id => {
+      document.getElementById(id).addEventListener('click', openBiosModal);
+    });
+    document.getElementById('closeBiosModalBtn').addEventListener('click', closeBiosModal);
+    biosModal.addEventListener('click', (e) => {
+      if (e.target === biosModal) closeBiosModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !biosModal.classList.contains('hidden')) closeBiosModal();
+    });
+    document.getElementById('biosSearch').addEventListener('input', (e) => renderBiosTable(e.target.value));
+
+    // =========================================================================
+    // GLOBAL SEARCH
+    // =========================================================================
+    const searchInput = document.getElementById('globalSearch');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const searchStatus = document.getElementById('searchStatus');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.trim()) {
+        clearSearchBtn.classList.remove('hidden');
+        searchStatus.classList.remove('hidden');
+        searchStatus.textContent = `Filtering active guide & troubleshooting tips for "${searchQuery.trim()}"`;
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        searchStatus.classList.add('hidden');
+      }
+      renderGuide();
+      renderFaqs();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchStatus.classList.add('hidden');
+      renderGuide();
+      renderFaqs();
+      searchInput.focus();
+    });
+
+    // Simple HTML escaper for user search echo / code blocks
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    initTheme();
+    renderSelector();
+    renderGuide();
+    renderFaqs();
+    renderBiosTable();
+  </script>
+</body>
+</html>
